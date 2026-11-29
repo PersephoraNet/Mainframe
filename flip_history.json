@@ -3673,5 +3673,20 @@
     ],
     "result": "FACE",
     "flip_hash": "f06106e1d3ca14575e47a13cf08eb2aff0e7d89348824f983991f22b0c9a5197e5a3de7bfaf764896f741f4c60903accaa4712ec1abe21b5b8d4b1c72a21daec"
+  },
+  {
+    "session_id": "run-46288410247-attempt-1",
+    "timestamp": "2026-11-29T17:13:43.742394+00:00",
+    "words": [
+      "visual",
+      "game",
+      "powder",
+      "obvious",
+      "instance",
+      "libra",
+      "long"
+    ],
+    "result": "TAIL",
+    "flip_hash": "f2c70d4dd8e0fdf3e0836af9022380c7d191bb3063a7ad5d184844c5b6ef0975bfb06de749acaf18a379febc96d86aa6cbb48a0065b5ca3fb2addfe3173a6981"
   }
 ]
