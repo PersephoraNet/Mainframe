@@ -3703,5 +3703,20 @@
     ],
     "result": "FACE",
     "flip_hash": "d22e75a3015bce8a3bcd6b1f7cb0e9329ae2a5ffd3318a61170f53e828aff7162de1c22bc354331ac999589166fdd9ac0901a37996b940b972efe566d5340668"
+  },
+  {
+    "session_id": "run-46822775308-attempt-1",
+    "timestamp": "2026-12-02T06:12:08.768497+00:00",
+    "words": [
+      "long",
+      "obvious",
+      "game",
+      "daemon",
+      "live",
+      "instance",
+      "zeta"
+    ],
+    "result": "TAIL",
+    "flip_hash": "72b1c172f354765fb106881d2dda1e1c5d676164b32464bdb1b58402084a726ec6cfe20066e2fb10f648282bac153f1f57646705fd0915ad575f8e38ef88da55"
   }
 ]
