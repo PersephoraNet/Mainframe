@@ -3733,5 +3733,20 @@
     ],
     "result": "TAIL",
     "flip_hash": "6629b505d1b13c9f888ef5fd313d8235a223c83dcbc2cfaa8c0c0a75d80606ee4e8d15f70b15db65b0241e50753ee4db7c84189752b7c2e4e450e3b8db32b1b9"
+  },
+  {
+    "session_id": "run-47387430064-attempt-1",
+    "timestamp": "2026-12-04T17:28:54.959443+00:00",
+    "words": [
+      "long",
+      "daemon",
+      "visual",
+      "essence",
+      "epsylon",
+      "refraction",
+      "corn"
+    ],
+    "result": "FACE",
+    "flip_hash": "a9e7dffd7f9b84758c0b20d5a1b85a42bb36cbe329c885a51c8f5a953a2e76e42d7c90740975b24a125be0c203b5a87cc33e028877fe0692aa2bb98448e2a19c"
   }
 ]
