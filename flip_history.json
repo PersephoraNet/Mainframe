@@ -3748,5 +3748,20 @@
     ],
     "result": "FACE",
     "flip_hash": "a9e7dffd7f9b84758c0b20d5a1b85a42bb36cbe329c885a51c8f5a953a2e76e42d7c90740975b24a125be0c203b5a87cc33e028877fe0692aa2bb98448e2a19c"
+  },
+  {
+    "session_id": "run-47548451111-attempt-1",
+    "timestamp": "2026-12-05T17:32:44.809317+00:00",
+    "words": [
+      "obvious",
+      "game",
+      "essence",
+      "live",
+      "daemon",
+      "libra",
+      "refraction"
+    ],
+    "result": "TAIL",
+    "flip_hash": "9f32685d998a87ce91ef80b41718da649db502e04f8798612fd4880e0d0a5b01d7f2cf3e347c99e56a908812d6bb45a0d0a50202f78af75d44549c21d056a753"
   }
 ]
