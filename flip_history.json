@@ -3913,5 +3913,20 @@
     ],
     "result": "TAIL",
     "flip_hash": "42d7bcdd5bbe055dec253f90e409edcb12890728142c896ced4e318d777c35820ba6250bc688a1996157b35515c0b835ed305baa7f1b4a1681e72bb544f1c3e5"
+  },
+  {
+    "session_id": "run-49881107863-attempt-1",
+    "timestamp": "2026-12-16T19:11:01.287058+00:00",
+    "words": [
+      "essence",
+      "dispatch",
+      "game",
+      "epsylon",
+      "long",
+      "life",
+      "obvious"
+    ],
+    "result": "TAIL",
+    "flip_hash": "cabae04c99d51ff3b2b31d58741ca7b87b67aee33b11a84b14d694b8da3a51deb49988f1d9e0501e26d4bd4281e022227e2dade3b5a27a71328b401d6b311e49"
   }
 ]
