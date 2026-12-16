@@ -3898,5 +3898,20 @@
     ],
     "result": "FACE",
     "flip_hash": "75fa0acaa893fd1d5cbd81853a0a6b5c0e6d778a1e80593c6a829efa9795108b7c0827ba12dcff87d45dc907d4d5675041bae6fcb51ce28c84582699e94def50"
+  },
+  {
+    "session_id": "run-49714330955-attempt-1",
+    "timestamp": "2026-12-16T03:58:16.183585+00:00",
+    "words": [
+      "long",
+      "epsylon",
+      "live",
+      "game",
+      "dispatch",
+      "essence",
+      "zeta"
+    ],
+    "result": "TAIL",
+    "flip_hash": "42d7bcdd5bbe055dec253f90e409edcb12890728142c896ced4e318d777c35820ba6250bc688a1996157b35515c0b835ed305baa7f1b4a1681e72bb544f1c3e5"
   }
 ]
