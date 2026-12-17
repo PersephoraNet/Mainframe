@@ -3928,5 +3928,20 @@
     ],
     "result": "TAIL",
     "flip_hash": "cabae04c99d51ff3b2b31d58741ca7b87b67aee33b11a84b14d694b8da3a51deb49988f1d9e0501e26d4bd4281e022227e2dade3b5a27a71328b401d6b311e49"
+  },
+  {
+    "session_id": "run-50088367790-attempt-1",
+    "timestamp": "2026-12-17T15:26:57.306496+00:00",
+    "words": [
+      "refraction",
+      "life",
+      "powder",
+      "libra",
+      "dispatch",
+      "corn",
+      "zeta"
+    ],
+    "result": "TAIL",
+    "flip_hash": "2d268067b2b55b304ff2f4d8701f76723c1b1d40d88cb6b888a9dfd754741713b7155295c76780c07b26ec2dc20cf87773ec5bd5f5b384739e4ab681887cbca3"
   }
 ]
