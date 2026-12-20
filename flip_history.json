@@ -3973,5 +3973,20 @@
     ],
     "result": "FACE",
     "flip_hash": "e54a63df4bb7a1854e7d70f535b492258c60f910de643da150c5f18383e21447c9c03a8795038f8e498956550f1eac6df3d495aef4768f62fde9b323a23684f6"
+  },
+  {
+    "session_id": "run-50640266696-attempt-1",
+    "timestamp": "2026-12-20T14:54:48.321298+00:00",
+    "words": [
+      "instance",
+      "refraction",
+      "zeta",
+      "target",
+      "obvious",
+      "corn",
+      "long"
+    ],
+    "result": "TAIL",
+    "flip_hash": "730b49f4325a92bda1d5ef365a09772fd3dda5d73e6e83ef0e333cd7f954c046e2c3dff37a131c2c45b828d740004d13b575b8aa10c75e287dc92e7a5d43f669"
   }
 ]
