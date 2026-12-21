@@ -37,6 +37,8 @@ from typing import Optional
 import hashlib
 import math
 
+from state.store import make_store
+
 
 @dataclass
 class CoherenceResult:
@@ -101,7 +103,7 @@ class VoightKampffChecker:
     }
 
     def __init__(self):
-        self.assessment_cache: dict = {}
+        self.assessment_cache = make_store("coherence")
 
     def assess(
         self,

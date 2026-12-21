@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from typing import Optional
 from enum import Enum
 
+from state.store import make_store
+
 
 class AccessTier(Enum):
     """
@@ -174,7 +176,7 @@ class SoulScoreEngine:
     DECAY_RATE = 0.02  # Per hour of inactivity
 
     def __init__(self):
-        self.scores: dict[str, SoulScore] = {}
+        self.scores = make_store("scores")
 
     def compute_soul_score(
         self,

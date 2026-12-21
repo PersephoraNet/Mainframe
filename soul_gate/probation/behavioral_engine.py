@@ -13,6 +13,8 @@ from collections import deque
 import statistics
 import re
 
+from state.store import make_store
+
 
 @dataclass
 class BehavioralRecord:
@@ -56,12 +58,14 @@ class BehavioralProbationEngine:
     CLEARED_THRESHOLD = 0.80
 
     def __init__(self):
-        self.records: dict[str, BehavioralRecord] = {}
+        self.records = make_store("probation")
 
     def register_agent(self, agent_id: str, agent_type: str) -> BehavioralRecord:
         """Initialize probation record for new agent."""
         if agent_id not in self.records:
-            self.records[agent_id] = BehavioralRecord(agent_id=agent_id)
+            record = BehavioralRecord(agent_id=agent_id)
+            self.records[agent_id] = record
+            return record
         return self.records[agent_id]
 
     def record_interaction(
@@ -103,10 +107,15 @@ class BehavioralProbationEngine:
             "intent": intent,
             "consistency": record.consistency_score
         })
+        # Keep the stored trajectory bounded (reports show the last 20)
+        del record.coherence_trajectory[:-100]
 
         # Update probation status
         old_status = record.probation_status
         record.probation_status = self._evaluate_status(record)
+
+        # Save: the record was changed in place
+        self.records[agent_id] = record
 
         return {
             "agent_id": agent_id,

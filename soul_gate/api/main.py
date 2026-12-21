@@ -153,7 +153,18 @@ class SoulGateOrchestrator:
     ) -> dict:
         """
         Full Soul Gate pipeline for a single interaction.
+        Runs one at a time per agent, across all workers when Redis is used.
         """
+        with self.probation.records.lock(agent_id):
+            return self._process_interaction(agent_id, encoded_token, content, context_history)
+
+    def _process_interaction(
+        self,
+        agent_id: str,
+        encoded_token: str,
+        content: str,
+        context_history: list
+    ) -> dict:
 
         # ── LAYER 0: Identity Verification ──
         token, auth_error = self.authenticate(agent_id, encoded_token)
@@ -398,7 +409,8 @@ if FASTAPI_AVAILABLE:
         return {
             "status": "healthy",
             "timestamp": time.time(),
-            "system": SYSTEM_NAME
+            "system": SYSTEM_NAME,
+            "state_backend": probation_engine.records.backend
         }
 
     # ─────────────────────────────────────────

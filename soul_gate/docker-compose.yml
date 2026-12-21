@@ -11,13 +11,20 @@ services:
     environment:
       - SOUL_GATE_SECRET=${SOUL_GATE_SECRET:?Set SOUL_GATE_SECRET (64 hex chars) in .env}
       - SOUL_GATE_ALLOWED_ORIGINS=${SOUL_GATE_ALLOWED_ORIGINS:-}
+      - SOUL_GATE_REDIS_URL=redis://redis:6379/0
+      # Safe with Redis: all workers share the same agent state
+      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-4}
       - PORT=8000
     # Reachable from this machine only; the public entry point is the gateway.
     ports:
       - "127.0.0.1:8000:8000"
+    depends_on:
+      redis:
+        condition: service_started
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      # python:3.11-slim has no curl, so check with Python itself
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -47,6 +54,10 @@ services:
     image: redis:7-alpine
     container_name: soul_gate_redis
     # No published port: Redis has no password, so only containers on soul_net reach it.
+    # Append-only file + volume: agent state survives Redis restarts too.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
     restart: unless-stopped
     networks:
       - soul_net
@@ -54,3 +65,6 @@ services:
 networks:
   soul_net:
     driver: bridge
+
+volumes:
+  redis_data:
