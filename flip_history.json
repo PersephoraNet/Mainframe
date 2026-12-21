@@ -3988,5 +3988,20 @@
     ],
     "result": "TAIL",
     "flip_hash": "730b49f4325a92bda1d5ef365a09772fd3dda5d73e6e83ef0e333cd7f954c046e2c3dff37a131c2c45b828d740004d13b575b8aa10c75e287dc92e7a5d43f669"
+  },
+  {
+    "session_id": "run-50796924380-attempt-1",
+    "timestamp": "2026-12-21T12:06:56.821178+00:00",
+    "words": [
+      "long",
+      "essence",
+      "epsylon",
+      "visual",
+      "zeta",
+      "live",
+      "instance"
+    ],
+    "result": "FACE",
+    "flip_hash": "dc9457fe369d2565bb64585ff81f378a37893f40682a0649aea2aa2e848b50c6598549a085ba3292e57e230376530e02a96092600d31d960a05efd2ea0ec9744"
   }
 ]
