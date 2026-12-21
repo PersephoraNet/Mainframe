@@ -9,10 +9,12 @@ services:
       dockerfile: Dockerfile.python
     container_name: soul_gate_api
     environment:
-      - SOUL_GATE_SECRET=${SOUL_GATE_SECRET:-change_this_in_production}
+      - SOUL_GATE_SECRET=${SOUL_GATE_SECRET:?Set SOUL_GATE_SECRET (64 hex chars) in .env}
+      - SOUL_GATE_ALLOWED_ORIGINS=${SOUL_GATE_ALLOWED_ORIGINS:-}
       - PORT=8000
+    # Reachable from this machine only; the public entry point is the gateway.
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
@@ -44,8 +46,7 @@ services:
   redis:
     image: redis:7-alpine
     container_name: soul_gate_redis
-    ports:
-      - "6379:6379"
+    # No published port: Redis has no password, so only containers on soul_net reach it.
     restart: unless-stopped
     networks:
       - soul_net

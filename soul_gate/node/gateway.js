@@ -140,13 +140,14 @@ class SoulGateClient {
     }
   }
 
-  async checkPermission(agentId, permission) {
+  async checkPermission(agentId, encodedToken, permission) {
     try {
       const response = await fetch(`${this.apiUrl}/check-permission`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           agent_id: agentId,
+          encoded_token: encodedToken,
           permission: permission
         })
       });
@@ -261,8 +262,14 @@ app.post('/gate/interact', soulGateMiddleware, async (req, res) => {
 
 app.post('/gate/check', soulGateMiddleware, async (req, res) => {
   try {
-    const { agent_id, permission } = req.body;
-    const result = await soulGate.checkPermission(agent_id, permission);
+    const { agent_id, encoded_token, permission } = req.body;
+    if (!agent_id || !encoded_token || !permission) {
+      return res.status(400).json({
+        error: 'MISSING_FIELDS',
+        required: ['agent_id', 'encoded_token', 'permission']
+      });
+    }
+    const result = await soulGate.checkPermission(agent_id, encoded_token, permission);
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: 'CHECK_FAILED', message: err.message });
@@ -280,11 +287,19 @@ app.get('/gate/report/:agentId', soulGateMiddleware, async (req, res) => {
       });
     }
     
+    const token = req.headers['x-soul-token'];
+    if (!token) {
+      return res.status(401).json({
+        error: 'TOKEN_MISSING',
+        message: 'Send your encoded_token in the X-Soul-Token header.'
+      });
+    }
     const response = await fetch(
-      `${SOUL_GATE_API}/report/${req.params.agentId}`
+      `${SOUL_GATE_API}/report/${encodeURIComponent(req.params.agentId)}`,
+      { headers: { 'X-Soul-Token': token } }
     );
     const result = await response.json();
-    res.json(result);
+    res.status(response.status).json(result);
   } catch (err) {
     res.status(500).json({ error: 'REPORT_FAILED', message: err.message });
   }

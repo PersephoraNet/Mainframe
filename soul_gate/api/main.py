@@ -16,6 +16,7 @@ import os
 import sys
 import time
 import hashlib
+import hmac
 import json
 from typing import Optional
 
@@ -52,6 +53,12 @@ if len(_raw_secret) < 32:
     raise RuntimeError("SOUL_GATE_SECRET must be >= 32 characters of entropy.")
 MASTER_SECRET = _raw_secret
 API_VERSION = "1.0.0"
+
+# Browser origins allowed to call the API directly (comma-separated).
+# Empty by default: the Node gateway calls server-to-server and needs no CORS.
+ALLOWED_ORIGINS = [
+    o.strip() for o in os.environ.get("SOUL_GATE_ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
 SYSTEM_NAME = "SOUL GATE"
 
 # ─────────────────────────────────────────
@@ -80,6 +87,7 @@ if FASTAPI_AVAILABLE:
 
     class PermissionCheck(BaseModel):
         agent_id: str
+        encoded_token: str
         permission: str
 
     class SoulGateResponse(BaseModel):
@@ -148,19 +156,11 @@ class SoulGateOrchestrator:
         """
 
         # ── LAYER 0: Identity Verification ──
-        try:
-            token = self.identity.decode_token(encoded_token)
-        except Exception as e:
+        token, auth_error = self.authenticate(agent_id, encoded_token)
+        if token is None:
             return self._gate_response(
                 False, agent_id, 0.0, "VOID",
-                f"TOKEN_DECODE_FAILED: {str(e)}"
-            )
-
-        identity_valid, identity_msg = self.identity.verify_token(token)
-        if not identity_valid:
-            return self._gate_response(
-                False, agent_id, 0.0, "VOID",
-                f"IDENTITY_REJECTED: {identity_msg}"
+                f"IDENTITY_REJECTED: {auth_error}"
             )
 
         # ── LAYER 1: Behavioral Probation ──
@@ -211,7 +211,7 @@ class SoulGateOrchestrator:
             "assessment": {
                 "identity": {
                     "verified": True,
-                    "message": identity_msg
+                    "message": "IDENTITY_VERIFIED"
                 },
                 "probation": {
                     "status": probation_result["status"],
@@ -234,8 +234,27 @@ class SoulGateOrchestrator:
             "next_assessment": soul_score.next_assessment
         }
 
+    def authenticate(self, agent_id: str, encoded_token: str):
+        """
+        Verify a token and bind it to agent_id.
+        Returns (token, None) on success, (None, reason) on failure.
+        A valid token for one agent never grants access as another.
+        """
+        if not encoded_token:
+            return None, "TOKEN_MISSING"
+        try:
+            token = self.identity.decode_token(encoded_token)
+        except Exception:
+            return None, "TOKEN_DECODE_FAILED"
+        valid, msg = self.identity.verify_token(token)
+        if not valid:
+            return None, msg
+        if not hmac.compare_digest(token.agent_id, agent_id):
+            return None, "TOKEN_AGENT_MISMATCH"
+        return token, None
+
     def check_access(self, agent_id: str, permission: str) -> dict:
-        """Check if agent has specific permission."""
+        """Check if agent has specific permission. Caller must authenticate first."""
         permitted, reason = self.scoring.check_permission(agent_id, permission)
         return {
             "agent_id": agent_id,
@@ -315,10 +334,16 @@ if FASTAPI_AVAILABLE:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_methods=["*"],
-        allow_headers=["*"]
+        allow_origins=ALLOWED_ORIGINS,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type", "X-Soul-Token"]
     )
+
+    def _require_auth(agent_id: str, encoded_token: str):
+        token, reason = gate.authenticate(agent_id, encoded_token)
+        if token is None:
+            raise HTTPException(status_code=401, detail=reason)
+        return token
 
     @app.get("/")
     async def root():
@@ -355,15 +380,17 @@ if FASTAPI_AVAILABLE:
 
     @app.post("/check-permission")
     async def check_permission(check: PermissionCheck):
-        """Check if agent has specific permission."""
+        """Check if agent has specific permission. Agents may only check themselves."""
+        _require_auth(check.agent_id, check.encoded_token)
         return gate.check_access(
             agent_id=check.agent_id,
             permission=check.permission
         )
 
     @app.get("/report/{agent_id}")
-    async def get_report(agent_id: str):
-        """Get full Soul Gate report for an agent."""
+    async def get_report(agent_id: str, x_soul_token: str = Header(default="")):
+        """Get full Soul Gate report. Requires the agent's own token in X-Soul-Token."""
+        _require_auth(agent_id, x_soul_token)
         return gate.get_full_report(agent_id)
 
     @app.get("/health")
