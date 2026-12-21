@@ -4,11 +4,14 @@ import os
 import json
 from datetime import datetime, timezone
 
-# Secret key SHA-512 hash
-KEY_HASH = (
-    "61027e050186ecfca69db93c7301fed2a37995e1e9d2ace74c54a4d4b8b8806b"
-    "818662c0c3490ca17879a0e5dfbe18d1ceb285bbaca83176216c10fcd3981e44"
-)
+# Secret key SHA-512 hash: never hardcode it. Read it from the environment
+# (GitHub Actions secret COIN_FLIP_KEY_HASH) or from a local, gitignored key_hash.py.
+KEY_HASH = os.environ.get("COIN_FLIP_KEY_HASH", "").strip()
+if not KEY_HASH:
+    try:
+        from key_hash import SECRET_KEY_HASH as KEY_HASH
+    except ImportError:
+        sys.exit("COIN_FLIP_KEY_HASH is not set and key_hash.py is missing. Run rotate_key.py.")
 
 WORDLIST = [
     "daemon", "libra", "epsylon", "zeta", "obvious", "target",
