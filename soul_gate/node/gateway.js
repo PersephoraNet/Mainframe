@@ -59,6 +59,22 @@ function checkRateLimit(agentId, tier) {
   return { allowed: true, remaining: limit - current - 1, limit };
 }
 
+// Drop counters from past windows so the map doesn't grow forever
+setInterval(() => {
+  const currentWindow = Math.floor(Date.now() / RATE_LIMIT_WINDOW);
+  for (const key of rateLimitMap.keys()) {
+    if (Number(key.slice(key.lastIndexOf(':') + 1)) < currentWindow) rateLimitMap.delete(key);
+  }
+}, RATE_LIMIT_WINDOW).unref();
+
+// The gateway can't check token signatures (only the API holds the secret),
+// so it never trusts a token's contents. It remembers tokens the API has
+// accepted, keyed by a hash of the whole token: to get an agent's tier you
+// must present that agent's actual token.
+function tokenKey(encodedToken) {
+  return crypto.createHash('sha256').update(String(encodedToken)).digest('hex');
+}
+
 // ─────────────────────────────────────────
 // AGENT TYPE DETECTION
 // ─────────────────────────────────────────
@@ -123,9 +139,10 @@ class SoulGateClient {
       });
       const result = await response.json();
       
-      // Cache tier for rate limiting
-      if (result.tier) {
-        this.agentCache.set(agentId, {
+      // Cache tier for rate limiting, only once the API has accepted this token
+      if (result.success === true && result.tier) {
+        this.agentCache.set(tokenKey(encodedToken), {
+          agentId: agentId,
           tier: result.tier,
           score: result.soul_score,
           permissions: result.permissions,
@@ -158,16 +175,17 @@ class SoulGateClient {
     }
   }
 
-  getCachedTier(agentId) {
-    const cached = this.agentCache.get(agentId);
-    if (!cached) return 'VOID';
-    
-    // Cache valid for 5 minutes
+  // Returns { agentId, tier } for a token the API accepted in the last 5 minutes, else null
+  lookupToken(encodedToken) {
+    if (!encodedToken) return null;
+    const key = tokenKey(encodedToken);
+    const cached = this.agentCache.get(key);
+    if (!cached) return null;
     if (Date.now() - cached.cached_at > 5 * 60 * 1000) {
-      this.agentCache.delete(agentId);
-      return 'VOID';
+      this.agentCache.delete(key);
+      return null;
     }
-    return cached.tier;
+    return { agentId: cached.agentId, tier: cached.tier };
   }
 }
 
@@ -178,20 +196,19 @@ const soulGate = new SoulGateClient(SOUL_GATE_API);
 // ─────────────────────────────────────────
 
 async function soulGateMiddleware(req, res, next) {
-  const agentId = req.headers['x-agent-id'];
-  
-  if (!agentId) {
-    req.agentTier = 'VOID';
-    req.agentId = null;
-    return next();
-  }
-  
-  const tier = soulGate.getCachedTier(agentId);
+  // Identify the caller by their token (X-Soul-Token header or encoded_token
+  // in the body), never by a self-declared ID. Unknown callers are VOID and
+  // rate-limited by IP address.
+  const token = req.headers['x-soul-token'] || (req.body && req.body.encoded_token);
+  const known = soulGate.lookupToken(token);
+
+  const tier = known ? known.tier : 'VOID';
   req.agentTier = tier;
-  req.agentId = agentId;
-  
+  req.agentId = known ? known.agentId : null;
+
   // Check rate limit
-  const rateCheck = checkRateLimit(agentId, tier);
+  const rateKey = known ? `agent:${known.agentId}` : `ip:${req.ip}`;
+  const rateCheck = checkRateLimit(rateKey, tier);
   res.set('X-RateLimit-Limit', rateCheck.limit);
   res.set('X-RateLimit-Remaining', rateCheck.remaining);
   res.set('X-Soul-Tier', tier);
