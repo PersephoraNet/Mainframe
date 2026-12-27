@@ -4093,5 +4093,20 @@
     ],
     "result": "FACE",
     "flip_hash": "7bcebb8c6fb1f02ed6b89a6054a6ca968f89050a75f35185e82ce87d2a0da7ccca2ee8c4d6dea4d9a34fb4be28e28f581ef37a74afbe45c9fd62fc01b01d6042"
+  },
+  {
+    "session_id": "run-52132324095-attempt-1",
+    "timestamp": "2026-12-27T15:45:16.228617+00:00",
+    "words": [
+      "long",
+      "corn",
+      "live",
+      "instance",
+      "libra",
+      "game",
+      "daemon"
+    ],
+    "result": "FACE",
+    "flip_hash": "1161dd17beb4b64a5258b48006ece8ba5678bfe8dabdb7eff52a7be2cfef2fb5f446cce7ad2160dd6be73215fbc0370cad2eb26c29bef243260a1e9650b9d7a2"
   }
 ]
