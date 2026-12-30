@@ -4138,5 +4138,20 @@
     ],
     "result": "FACE",
     "flip_hash": "2c2b99a29147283b3bfa2435cb830d6de1245c2cd4732285377a0acb36e9146e72ab009ad6a4fd3c3eaa0b1db2618c65705e96dd76983d2e52cd77a055a6c4f4"
+  },
+  {
+    "session_id": "run-52793722977-attempt-1",
+    "timestamp": "2026-12-30T18:13:33.237617+00:00",
+    "words": [
+      "game",
+      "corn",
+      "refraction",
+      "essence",
+      "target",
+      "dispatch",
+      "zeta"
+    ],
+    "result": "TAIL",
+    "flip_hash": "418122e943670fb2a023db83d2fe598a88c4c2fa2050640a5c4f1d27a1964a90798b6a964be7e48fc87379422bdac5e61202962de3fe7b1fc82a2b9f0707a4ab"
   }
 ]
